@@ -1,0 +1,44 @@
+name: Nuova partita
+description: Inserisci il risultato di una partita. Il sito si aggiorna da solo.
+title: "Partita"
+body:
+  - type: input
+    id: data
+    attributes:
+      label: Data
+      description: Giorno in cui avete giocato, formato gg/mm/aaaa
+      placeholder: 19/12/2026
+    validations:
+      required: true
+  - type: dropdown
+    id: a
+    attributes:
+      label: Giocatore 1
+      options:
+        - Alessandro Scoccianti
+        - Gabriele Polonio
+        - Gianluca Tagliaferri
+        - Lorenzo Farina
+        - Pierfrancesco Vaiardi
+    validations:
+      required: true
+  - type: dropdown
+    id: b
+    attributes:
+      label: Giocatore 2
+      options:
+        - Alessandro Scoccianti
+        - Gabriele Polonio
+        - Gianluca Tagliaferri
+        - Lorenzo Farina
+        - Pierfrancesco Vaiardi
+    validations:
+      required: true
+  - type: input
+    id: punteggio
+    attributes:
+      label: Punteggio
+      description: Un set dopo l'altro, sempre prima i game del Giocatore 1
+      placeholder: 6-4 3-6 7-5
+    validations:
+      required: true
