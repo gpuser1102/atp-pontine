@@ -9,6 +9,9 @@ GIOCATORI = ["Alessandro Scoccianti", "Gabriele Polonio", "Gianluca Tagliaferri"
 def leggi(testo):
     campi = dict(re.findall(r"### (.+?)\s*\n+(.*?)(?=\n### |\Z)", testo.replace("\r", ""), re.S))
     campi = {k.strip(): v.strip() for k, v in campi.items()}
+    tipo = campi.get("Tipo", "").lower()
+    if tipo not in ("ranked", "amichevole"):
+        raise ValueError("Scegli Ranked o Amichevole.")
     try:
         g = datetime.strptime(campi.get("Data", ""), "%d/%m/%Y").date()
     except ValueError:
@@ -24,16 +27,18 @@ def leggi(testo):
     if not re.fullmatch(r"\d{1,2}-\d{1,2}([\s,]+\d{1,2}-\d{1,2}){0,2}", p):
         raise ValueError("Il punteggio va scritto così: 6-4 3-6 7-5 (da uno a tre set).")
     sets = [[int(x), int(y)] for x, y in re.findall(r"(\d+)-(\d+)", p)]
-    for x, y in sets:
-        hi, lo = max(x, y), min(x, y)
-        if not ((hi == 6 and lo <= 4) or (hi == 7 and lo in (5, 6))):
-            raise ValueError(f"{x}-{y} non è un set valido.")
-    v = [x > y for x, y in sets]
-    if len(v) == 2 and v[0] != v[1]:
-        raise ValueError("Un set pari: manca il terzo.")
-    if len(v) == 3 and v[0] == v[1]:
-        raise ValueError("Dopo due set vinti dallo stesso giocatore la partita è finita.")
-    return {"data": g.isoformat(), "a": a, "b": b, "set": sets}
+    # Le amichevoli hanno punteggio libero (set interrotti, un set pari...)
+    if tipo == "ranked":
+        for x, y in sets:
+            hi, lo = max(x, y), min(x, y)
+            if not ((hi == 6 and lo <= 4) or (hi == 7 and lo in (5, 6))):
+                raise ValueError(f"{x}-{y} non è un set valido.")
+        v = [x > y for x, y in sets]
+        if len(v) == 2 and v[0] != v[1]:
+            raise ValueError("Un set pari: manca il terzo.")
+        if len(v) == 3 and v[0] == v[1]:
+            raise ValueError("Dopo due set vinti dallo stesso giocatore la partita è finita.")
+    return {"tipo": tipo, "data": g.isoformat(), "a": a, "b": b, "set": sets}
 
 def main():
     try:

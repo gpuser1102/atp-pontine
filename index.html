@@ -91,7 +91,7 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 .all{margin:8px 16px 16px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--navy);color:#fff;font-weight:700}
 @media(max-width:600px){th{font-size:13px;padding-inline:2px}td{padding:10px 2px;font-size:15px}.r td:first-child{width:28px;font-size:20px}.r button{font-size:13px}.r button b{font-size:15px}.pt span{width:36px;height:36px;font-size:18px}}
 </style>
-<div class="sec"><div class="w"><h2>Classifica</h2><p id="hint">Tocca un giocatore per vedere le sue partite.</p>
+<div class="sec"><div class="w"><h2>Classifica</h2><p id="hint">Contano solo le partite ranked. Tocca un giocatore per vedere le sue.</p>
 <table class="num"><thead><tr><th scope="col">#</th><th scope="col">Giocatore</th><th scope="col">G</th><th scope="col">V</th><th scope="col">P</th><th scope="col">± Set</th><th scope="col">± Game</th><th scope="col">Punti</th></tr></thead><tbody id="tb"></tbody></table>
 <p style="margin:14px 0 0;font-size:14px">G giocate, V vinte, P perse.</p></div></div>
 
@@ -101,7 +101,7 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 @media(max-width:680px){.rules ol{grid-template-columns:1fr;gap:18px}}
 </style>
 <div class="rules sec"><div class="w"><h2>Come si decide</h2><ol>
-<li><b>Punti</b>Ogni partita vinta vale 1 punto. Chi perde prende zero.</li>
+<li><b>Punti</b>Ogni ranked vinta vale 1 punto. Chi perde prende zero, le amichevoli non contano.</li>
 <li><b>Differenza set</b>A pari punti passa chi ha il saldo migliore tra set vinti e set persi.</li>
 <li><b>Differenza game</b>Se anche i set sono pari, decide il saldo tra game vinti e game persi.</li>
 </ol></div></div>
@@ -128,6 +128,13 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 <style>
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .add{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;background:var(--ball);color:var(--navy);font-weight:750;text-decoration:none;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}.add:hover{transform:translateY(-3px)}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px}
+.seg button{position:relative;min-height:52px;font-size:19px;font-weight:800;font-style:italic;font-stretch:112%;color:var(--soft);transition:color .35s}.seg button[aria-pressed=true]{color:#fff}
+.seg span{font-size:14px;font-style:normal;margin-left:4px;opacity:.85}
+.seg i{position:absolute;inset:5px auto 5px 5px;width:calc(50% - 5px);border-radius:99px;background:light-dark(var(--navy),var(--court));transition:transform .5s cubic-bezier(.3,1.25,.5,1),background .4s}.seg.b i{transform:translateX(100%);background:var(--court2)}
+.sec #about{margin:14px 0 18px}
+.am .m{background:var(--court)}.am .m header{background:var(--court2)}.am .l{color:#dcecf5}.am .l.v{color:#fff}
+@media(max-width:420px){.seg button{font-size:16px;padding:0 4px}}
 .empty{grid-column:1/-1;background:var(--navy);color:#fff;border-radius:14px;padding:48px 20px 40px;text-align:center}.empty svg{width:72px;height:72px;animation:hop .6s cubic-bezier(.2,.6,.4,1) infinite alternate}
 .empty b{display:block;font-size:22px;margin:14px 0 4px}@keyframes hop{from{transform:translateY(12px) scale(1.06,.94)}to{transform:translateY(-22px) rotate(60deg)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
@@ -143,7 +150,7 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 .l i{width:44px;align-self:stretch;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:600}
 .l.v{color:#fff}.l.v span{font-weight:800}.l i.s{background:var(--ball);color:var(--navy);font-weight:850}
 </style>
-<div class="sec"><div class="w"><div class="top"><h2>Risultati</h2><a id="add" class="add" hidden>Aggiungi risultato</a></div><div class="chips" id="chips" role="group" aria-label="Filtra per giocatore"></div><div class="ms num" id="ms"></div></div></div>
+<div class="sec"><div class="w"><div class="top"><h2>Risultati</h2><a id="add" class="add" hidden>Aggiungi risultato</a></div><div class="seg" id="seg" role="group" aria-label="Tipo di partita"><i></i><button data-m="r">Ranked <span id="nr">0</span></button><button data-m="a">Amichevoli <span id="na">0</span></button></div><p id="about"></p><div class="chips" id="chips" role="group" aria-label="Filtra per giocatore"></div><div class="ms num" id="ms"></div></div></div>
 </section>
 </main>
 
@@ -159,15 +166,20 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 {
 /* Le partite stanno in partite.json, accanto a questo file. La classifica si calcola da lì. */
 const P={gt:['Gianluca','Tagliaferri'],as:['Alessandro','Scoccianti'],lf:['Lorenzo','Farina'],pv:['Pierfrancesco','Vaiardi'],gp:['Gabriele','Polonio']};
-let M=[],T=[],state='load';
+/* tipo "ranked" fa classifica, "amichevole" no. Nelle amichevoli i nomi sono liberi e il punteggio può mancare (campo vince: "a" o "b"). */
+let M=[],F=[],T=[],state='load',mode='',filt='';
 
 const $=i=>document.getElementById(i),full=k=>P[k].join(' '),sg=n=>n>0?'+'+n:n<0?'−'+-n:'0';
 const day=d=>new Date(d+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const ball='<svg aria-hidden="true"><use href="#ball"/></svg>';
 const key=n=>Object.keys(P).find(k=>full(k)===n);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function read(list){
- M=list.map(x=>({d:String(x.data),a:key(x.a),b:key(x.b),set:x.set.map(q=>[+q[0],+q[1]])})).filter(m=>m.a&&m.b&&/^\d{4}-\d\d-\d\d$/.test(m.d)).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
- for(const m of M){m.sa=m.set.filter(q=>q[0]>q[1]).length;m.sb=m.set.length-m.sa;m.w=m.sa>m.sb?'a':'b'}
+ const okd=m=>/^\d{4}-\d\d-\d\d$/.test(m.d),by=(x,y)=>x.d<y.d?-1:x.d>y.d?1:0;
+ F=list.filter(x=>x.tipo==='amichevole').map(x=>({d:String(x.data),na:String(x.a),nb:String(x.b),set:(x.set||[]).map(q=>[+q[0],+q[1]]),v:x.vince})).filter(okd).sort(by);
+ for(const m of F){const n=m.set.reduce((t,q)=>t+Math.sign(q[0]-q[1]),0);m.w=m.v||(n>0?'a':n<0?'b':'')}
+ M=list.filter(x=>x.tipo==='ranked').map(x=>({d:String(x.data),a:key(x.a),b:key(x.b),set:x.set.map(q=>[+q[0],+q[1]])})).filter(m=>m.a&&m.b&&okd(m)).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+ for(const m of M){m.na=full(m.a);m.nb=full(m.b);m.sa=m.set.filter(q=>q[0]>q[1]).length;m.sb=m.set.length-m.sa;m.w=m.sa>m.sb?'a':'b'}
  T=Object.keys(P).map(k=>{const t={k,g:0,v:0,s:0,j:0};
   for(const m of M){const me=m.a===k?0:m.b===k?1:-1;if(me<0)continue;const f=me?-1:1;t.g++;if(m.w===(me?'b':'a'))t.v++;t.s+=f*(m.sa-m.sb);for(const q of m.set)t.j+=f*(q[0]-q[1])}
   return t}).sort((x,y)=>(y.g>0)-(x.g>0)||y.v-x.v||y.s-x.s||y.j-x.j||P[x.k][1].localeCompare(P[y.k][1]))}
@@ -179,19 +191,23 @@ $('pod').innerHTML=[[1,'62%','.15s'],[0,'78%','0s'],[2,'48%','.3s']].map(([i,h,d
 const why=i=>[i-1,i+1].map(j=>{const a=T[i],b=T[j];if(!b||!a.g||!b.g||a.v!==b.v)return'';const s=a.s!==b.s;if(!s&&a.j===b.j)return `Parità completa con ${full(b.k)}.`;const q=s?[a.s,b.s]:[a.j,b.j];
  return `A pari punti con ${full(b.k)}: ${j>i?'davanti':'dietro'} per differenza ${s?'set':'game'} (${sg(q[0])} contro ${sg(q[1])}).`}).filter(Boolean).join(' ');
 $('tb').innerHTML=T.map((t,i)=>{const w=why(i);return `<tr class="r" style="--i:${i}" data-k="${t.k}"><td>${t.g?i+1:'–'}</td><td><button aria-expanded="false" aria-controls="f-${t.k}">${P[t.k][0]}<b>${P[t.k][1]}</b></button></td><td>${t.g}</td><td>${t.v}</td><td>${t.g-t.v}</td><td>${sg(t.s)}</td><td>${sg(t.j)}</td><td class="pt"><span>${t.v}</span></td></tr>
-<tr class="x"><td colspan="8"><div class="fold" id="f-${t.k}"><div>${w?`<p>${w}</p>`:''}<ul>${M.filter(m=>m.a===t.k||m.b===t.k).reverse().map(m=>{const A=m.a===t.k,v=m.w===(A?'a':'b');return `<li><span class="${v?'win':''}">${v?'Vinta':'Persa'}</span><span>con ${full(A?m.b:m.a)}</span><span>${m.set.map(s=>A?s.join('-'):s[1]+'-'+s[0]).join('  ')}</span></li>`}).join('')||'<li>Ancora nessuna partita giocata.</li>'}</ul>${t.g?`<button class="all" data-f="${t.k}">Apri nelle partite</button>`:''}</div></div></td></tr>`}).join('')}
+<tr class="x"><td colspan="8"><div class="fold" id="f-${t.k}"><div>${w?`<p>${w}</p>`:''}<ul>${M.filter(m=>m.a===t.k||m.b===t.k).reverse().map(m=>{const A=m.a===t.k,v=m.w===(A?'a':'b');return `<li><span class="${v?'win':''}">${v?'Vinta':'Persa'}</span><span>con ${full(A?m.b:m.a)}</span><span>${m.set.map(s=>A?s.join('-'):s[1]+'-'+s[0]).join('  ')}</span></li>`}).join('')||'<li>Ancora nessuna ranked giocata.</li>'}</ul>${t.g?`<button class="all" data-f="${t.k}">Apri nelle partite</button>`:''}</div></div></td></tr>`}).join('')}
 
-let filt='';
 $('chips').innerHTML=[['','Tutti'],...Object.keys(P).map(k=>[k,full(k)])].map(([k,n])=>`<button data-c="${k}">${n}</button>`).join('');
-const line=(m,s)=>{const o=s==='a'?0:1,v=m.w===s;return `<div class="l${v?' v':''}"><span>${full(m[s])}${v?ball:''}</span>${m.set.map(x=>`<i class="${x[o]>x[1-o]?'s':''}">${x[o]}</i>`).join('')}</div>`};
+const line=(m,s)=>{const o=s==='a'?0:1,v=m.w===s;return `<div class="l${v?' v':''}"><span>${esc(m['n'+s])}${v?ball:''}</span>${m.set.map(x=>`<i class="${x[o]>x[1-o]?'s':''}">${x[o]}</i>`).join('')}</div>`};
 function matches(){
- for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.c===filt);
- $('chips').hidden=!M.length;const n=M.filter(m=>!filt||m.a===filt||m.b===filt).length;
- $('sum').textContent=state==='err'?'Non riesco a caricare le partite. Ricarica la pagina.':state==='load'?'Carico le partite.':!M.length?'Il campo è pronto, manca solo la prima partita.':`${M.length===1?'Una partita':M.length+' partite'} in archivio, set per set. In giallo i set vinti.`;
- if(!n){$('ms').innerHTML=state==='ok'?`<div class="empty">${ball}<b>${filt?full(filt)+' non ha ancora giocato':'Nessuna partita giocata'}</b>${filt?'':'La prima inserita comparirà qui, con data e punteggio.'}</div>`:'';return}
- $('ms').innerHTML=M.map((m,i)=>[m,i+1]).filter(([m])=>!filt||m.a===filt||m.b===filt).reverse().map(([m,n],i)=>`<article class="m" style="--i:${i}"><header><span>${day(m.d)}</span><span>Partita ${n}</span></header>${line(m,'a')}${line(m,'b')}</article>`).join('')}
+ const am=(mode||(!M.length&&F.length?'a':'r'))==='a',L=am?F:M,S=L.map((m,i)=>[m,i+1]).filter(([m])=>!filt||[m.na,m.nb].some(n=>n.includes(full(filt))));
+ $('seg').classList.toggle('b',am);for(const b of $('seg').querySelectorAll('button'))b.setAttribute('aria-pressed',(b.dataset.m==='a')===am);
+ $('nr').textContent=M.length;$('na').textContent=F.length;
+ $('about').textContent=am?'Si gioca senza pressione: resta scritto chi ha vinto, ma non dà punti.':'Queste fanno classifica: ogni vittoria vale 1 punto.';
+ $('chips').hidden=!L.length;for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.c===filt);
+ const c=(n,u,p)=>n===1?'una '+u:n+' '+p;
+ $('sum').textContent=state==='err'?'Non riesco a caricare le partite. Ricarica la pagina.':state==='load'?'Carico le partite.':!M.length&&!F.length?'Il campo è pronto, manca solo la prima partita.':`In archivio ${c(M.length,'ranked','ranked')} e ${c(F.length,'amichevole','amichevoli')}. In giallo i set vinti.`;
+ $('ms').classList.toggle('am',am);
+ $('ms').innerHTML=S.length?S.reverse().map(([m,n],i)=>`<article class="m" style="--i:${Math.min(i,12)}"><header><span>${day(m.d)}</span><span>${am?'Amichevole':'Ranked'} ${n}</span></header>${line(m,'a')}${line(m,'b')}</article>`).join(''):state!=='ok'?'':`<div class="empty">${ball}<b>${filt&&L.length?full(filt)+' non ha ancora giocato':am?'Nessuna amichevole':'Nessuna ranked giocata'}</b>${filt&&L.length?'':am?'La prima inserita comparirà qui, con data e punteggio.':'La prima apre la classifica.'}</div>`}
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;matches()}};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){filt=b.dataset.c;matches()}};
-$('tb').onclick=e=>{const all=e.target.closest('.all');if(all){filt=all.dataset.f;location.hash='partite';return}
+$('tb').onclick=e=>{const all=e.target.closest('.all');if(all){filt=all.dataset.f;mode='r';location.hash='partite';return}
  const r=e.target.closest('.r');if(!r)return;const o=r.classList.toggle('o');$('f-'+r.dataset.k).classList.toggle('o',o);r.querySelector('button').setAttribute('aria-expanded',o)};
 
 /* ===== Cambio pagina: la pallina attraversa lo schermo e porta con sé la pagina nuova ===== */

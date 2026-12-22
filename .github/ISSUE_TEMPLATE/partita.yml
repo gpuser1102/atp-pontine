@@ -2,6 +2,16 @@ name: Nuova partita
 description: Inserisci il risultato di una partita. Il sito si aggiorna da solo.
 title: "Partita"
 body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      description: Le ranked fanno classifica, le amichevoli no
+      options:
+        - Ranked
+        - Amichevole
+    validations:
+      required: true
   - type: input
     id: data
     attributes:

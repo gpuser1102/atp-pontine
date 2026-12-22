@@ -6,4 +6,4 @@ Classifica e partite di tennis del gruppo.
 - **Chi può farlo:** il proprietario del repository e chi è invitato in Settings > Collaborators.
 - **Correggere o cancellare:** modifica `partite.json` da GitHub. Anche in questo caso il sito si aggiorna da solo.
 
-Classifica: 1 punto a vittoria, poi differenza set, poi differenza game.
+Classifica (solo partite `ranked`, le `amichevole` non contano): 1 punto a vittoria, poi differenza set, poi differenza game.
