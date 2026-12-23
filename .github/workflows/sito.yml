@@ -4,49 +4,58 @@ on:
     branches: [main]
   issues:
     types: [opened]
-  workflow_dispatch:
 permissions:
   contents: write
   issues: write
   pages: write
-  id-token: write
-concurrency:
-  group: sito
-  cancel-in-progress: false
 jobs:
   sito:
     # Le partite le aggiungono solo il proprietario e i collaboratori del repository
     if: github.event_name != 'issues' || contains(fromJSON('["OWNER","COLLABORATOR"]'), github.event.issue.author_association)
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pubblica.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Chi firma le modifiche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Aggiungi la partita
         id: partita
         if: github.event_name == 'issues'
+        continue-on-error: true
         run: |
-          python3 .github/scripts/aggiungi.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add partite.json
-          git commit -m "Aggiunge una partita"
-          git push
+          # Riprova se nel frattempo è stata salvata un'altra partita
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 .github/scripts/aggiungi.py || exit 1
+            git commit -qm "Aggiunge una partita" partite.json
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 3))
+          done
+          rm -f esito.txt
+          exit 1
       - name: Rispondi e chiudi il modulo
-        if: always() && github.event_name == 'issues'
+        if: github.event_name == 'issues'
         env:
-          GH_TOKEN: ${{ github.token }}
           N: ${{ github.event.issue.number }}
         run: |
-          [ "${{ steps.partita.outcome }}" = success ] || [ -s esito.txt ] || echo "Partita non aggiunta per un errore tecnico." > esito.txt
+          [ -s esito.txt ] || echo "Partita non aggiunta per un errore tecnico. Riprova tra poco." > esito.txt
           gh issue comment "$N" --body-file esito.txt
           gh issue close "$N"
-      - name: Prepara i file
-        run: mkdir _site && cp index.html partite.json _site/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-      - id: pubblica
-        uses: actions/deploy-pages@v4
+      - name: Pubblica sul ramo gh-pages
+        if: github.event_name != 'issues' || steps.partita.outcome == 'success'
+        run: |
+          git fetch -q origin main && git reset -q --hard origin/main
+          git worktree add -q --orphan -b pubblica "$RUNNER_TEMP/sito"
+          cp index.html partite.json "$RUNNER_TEMP/sito/"
+          cd "$RUNNER_TEMP/sito"
+          touch .nojekyll
+          git add -A
+          git commit -qm "Pubblica il sito"
+          git push -qf origin pubblica:gh-pages
+          # Chiede a GitHub di ricostruire la pagina
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
