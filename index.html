@@ -172,7 +172,7 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 @keyframes nm{from{opacity:0;transform:translateX(-70px)}}
 #shut{position:absolute;top:216px;right:max(16px,4vw);width:52px;height:52px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}#shut svg{width:18px}
 /* Sfondo scuro anche sotto le barre del telefono, dove il pannello non arriva */
-html,body{transition:background-color .28s}html:has(.still),.still{background-color:#03002e}
+html,body{transition:background-color .28s}html:has(.still),.still,.still .top0{background-color:#03002e}.top0{transition:background-color .28s}
 .still .ct *{animation-play-state:paused}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Scegli il giocatore"><div id="chips"></div><button id="shut" aria-label="Chiudi"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2 2 16" stroke="currentColor" stroke-width="2.6"/></svg></button></div>
@@ -234,6 +234,9 @@ const aim=v=>{want=clamp(v);if(!raf){last=performance.now();raf=requestAnimation
 const at=y=>{const q=B[0].getBoundingClientRect();return clamp(Math.round((y-q.top)/q.height-.5))};
 function drop(o){if(o===isO)return;isO=o;ov.classList.toggle('o',o);document.body.classList.toggle('still',o);document.querySelector('meta[name=theme-color]').content=o?'#03002e':'#050054';$('who').setAttribute('aria-expanded',o);
  for(const e of document.querySelectorAll('header.top0,main,footer'))e.inert=o;
+ /* Safari su iPhone mostra la pagina dietro la sua barra, dove il pannello viene tagliato: qui si toglie ciò che esce dalla parte visibile */
+ const low=Math.min(innerHeight,document.documentElement.clientHeight,visualViewport?.height||1e4)-120;
+ for(const e of document.querySelectorAll('main,footer')){e.style.clipPath='';if(o){const q=e.getBoundingClientRect();e.style.clipPath=`inset(${Math.max(0,-q.top)}px 0 ${Math.max(0,q.bottom-low)}px 0)`}}
  if(o){want=pos=Math.max(0,B.findIndex(b=>b.dataset.c===filt));paint();B[want].focus({preventScroll:true})}else $('who').focus({preventScroll:true})}
 const choose=i=>{filt=B[i].dataset.c;drop(false);matches()};
 $('who').onclick=()=>drop(true);$('shut').onclick=()=>drop(false);
