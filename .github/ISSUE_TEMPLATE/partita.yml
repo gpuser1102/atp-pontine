@@ -25,10 +25,10 @@ body:
     attributes:
       label: Giocatore 1
       options:
-        - Alessandro Scoccianti
-        - Gabriele Polonio
-        - Gianluca Tagliaferri
         - Lorenzo Farina
+        - Gabriele Polonio
+        - Alessandro Scoccianti
+        - Gianluca Tagliaferri
         - Pierfrancesco Vaiardi
     validations:
       required: true
@@ -37,10 +37,10 @@ body:
     attributes:
       label: Giocatore 2
       options:
-        - Alessandro Scoccianti
-        - Gabriele Polonio
-        - Gianluca Tagliaferri
         - Lorenzo Farina
+        - Gabriele Polonio
+        - Alessandro Scoccianti
+        - Gianluca Tagliaferri
         - Pierfrancesco Vaiardi
     validations:
       required: true

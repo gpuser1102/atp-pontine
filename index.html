@@ -160,7 +160,7 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 .wipe{position:fixed;inset:0;z-index:9;pointer-events:none;visibility:hidden}
 .wipe svg{position:absolute;top:50%;width:70vmin;height:70vmin;margin-top:-35vmin}
 </style>
-<footer><div class="w"><b>ATP Pontine</b><br>Tagliaferri, Scoccianti, Farina, Vaiardi, Polonio<br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small><small id="prova" hidden><br>Risultati di prova, non partite vere.</small></div></footer>
+<footer><div class="w"><b>ATP Pontine</b><br>Farina, Polonio, Scoccianti, Tagliaferri, Vaiardi<br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small><small id="prova" hidden><br>Risultati di prova, non partite vere.</small></div></footer>
 <style>
 /* Scelta del giocatore: pagina sfocata, nomi a sinistra */
 #ov{position:fixed;inset:-200px 0;z-index:8;display:flex;align-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .22s ease-out,visibility 0s .22s;background:#03002eeb;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -181,7 +181,7 @@ html,body{transition:background-color .28s}html:has(.still),.still{background-co
 <script>
 {
 /* Le partite stanno in partite.json, accanto a questo file. La classifica si calcola da lì. */
-const P={gt:['Gianluca','Tagliaferri'],as:['Alessandro','Scoccianti'],lf:['Lorenzo','Farina'],pv:['Pierfrancesco','Vaiardi'],gp:['Gabriele','Polonio']};
+const P={lf:['Lorenzo','Farina'],gp:['Gabriele','Polonio'],as:['Alessandro','Scoccianti'],gt:['Gianluca','Tagliaferri'],pv:['Pierfrancesco','Vaiardi']}; // ordine alfabetico per cognome
 /* tipo "ranked" fa classifica, "amichevole" no. Nelle amichevoli i nomi sono liberi e il punteggio può mancare (campo vince: "a" o "b"). */
 let M=[],F=[],T=[],state='load',mode='',filt='';
 
