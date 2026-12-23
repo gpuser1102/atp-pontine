@@ -1,1 +1,18 @@
-[]
+[
+{"tipo": "ranked", "data": "2026-10-03", "a": "Gianluca Tagliaferri", "b": "Alessandro Scoccianti", "set": [[6, 4], [6, 3]], "prova": true},
+{"tipo": "amichevole", "data": "2026-10-07", "a": "Lorenzo Farina", "b": "Gabriele Polonio", "set": [[6, 3], [4, 6]], "prova": true},
+{"tipo": "ranked", "data": "2026-10-10", "a": "Gabriele Polonio", "b": "Lorenzo Farina", "set": [[6, 2], [6, 4]], "prova": true},
+{"tipo": "ranked", "data": "2026-10-17", "a": "Pierfrancesco Vaiardi", "b": "Gianluca Tagliaferri", "set": [[6, 4], [3, 6], [4, 6]], "prova": true},
+{"tipo": "ranked", "data": "2026-10-24", "a": "Alessandro Scoccianti", "b": "Gabriele Polonio", "set": [[7, 5], [6, 4]], "prova": true},
+{"tipo": "amichevole", "data": "2026-10-29", "a": "Alessandro Scoccianti", "b": "Pierfrancesco Vaiardi", "set": [[6, 2]], "prova": true},
+{"tipo": "amichevole", "data": "2026-11-05", "a": "Gianluca Tagliaferri", "b": "Gabriele Polonio", "set": [[4, 6], [6, 4], [7, 5]], "prova": true},
+{"tipo": "ranked", "data": "2026-11-07", "a": "Lorenzo Farina", "b": "Pierfrancesco Vaiardi", "set": [[6, 3], [4, 6], [5, 7]], "prova": true},
+{"tipo": "ranked", "data": "2026-11-14", "a": "Gianluca Tagliaferri", "b": "Lorenzo Farina", "set": [[6, 1], [7, 5]], "prova": true},
+{"tipo": "amichevole", "data": "2026-11-18", "a": "Pierfrancesco Vaiardi", "b": "Lorenzo Farina", "set": [[6, 7], [6, 3], [6, 2]], "prova": true},
+{"tipo": "ranked", "data": "2026-11-21", "a": "Gabriele Polonio", "b": "Pierfrancesco Vaiardi", "set": [[4, 6], [6, 2], [6, 3]], "prova": true},
+{"tipo": "ranked", "data": "2026-11-28", "a": "Lorenzo Farina", "b": "Alessandro Scoccianti", "set": [[6, 4], [7, 6]], "prova": true},
+{"tipo": "amichevole", "data": "2026-12-03", "a": "Alessandro Scoccianti", "b": "Gianluca Tagliaferri", "set": [[7, 5], [6, 4]], "prova": true},
+{"tipo": "ranked", "data": "2026-12-12", "a": "Gabriele Polonio", "b": "Gianluca Tagliaferri", "set": [[3, 6], [7, 6], [6, 4]], "prova": true},
+{"tipo": "amichevole", "data": "2026-12-16", "a": "Gabriele Polonio", "b": "Alessandro Scoccianti", "set": [[6, 3], [3, 6], [6, 4]], "prova": true},
+{"tipo": "ranked", "data": "2026-12-19", "a": "Alessandro Scoccianti", "b": "Pierfrancesco Vaiardi", "set": [[6, 4], [6, 2]], "prova": true}
+]

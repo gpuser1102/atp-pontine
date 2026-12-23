@@ -158,7 +158,7 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 .wipe{position:fixed;inset:0;z-index:9;pointer-events:none;visibility:hidden}
 .wipe svg{position:absolute;top:50%;width:70vmin;height:70vmin;margin-top:-35vmin}
 </style>
-<footer><div class="w"><b>ATP Pontine</b><br>Tagliaferri, Scoccianti, Farina, Vaiardi, Polonio<br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small></div></footer>
+<footer><div class="w"><b>ATP Pontine</b><br>Tagliaferri, Scoccianti, Farina, Vaiardi, Polonio<br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small><small id="prova" hidden><br>Risultati di prova, non partite vere.</small></div></footer>
 <div class="wipe" id="wipe" aria-hidden="true"><svg><use href="#ball"/></svg></div>
 
 <script>
@@ -226,7 +226,7 @@ function go(){
  anim.onfinish=()=>w.style.visibility='hidden';timer=setTimeout(()=>show(p),475)}
 addEventListener('hashchange',go);
 read([]);table();go();
-fetch('partite.json?t='+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{read(j);state='ok'}).catch(()=>{state='err';$('hint').textContent='Non riesco a caricare le partite. Ricarica la pagina.'}).finally(()=>{table();matches()});
+fetch('partite.json?t='+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{read(j);state='ok';$('prova').hidden=!j.some(x=>x.prova)}).catch(()=>{state='err';$('hint').textContent='Non riesco a caricare le partite. Ricarica la pagina.'}).finally(()=>{table();matches()});
 }
 </script>
 </body>
