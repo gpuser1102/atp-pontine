@@ -133,6 +133,7 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 .seg span{font-size:14px;font-style:normal;margin-left:4px;opacity:.85}
 .seg i{position:absolute;inset:5px auto 5px 5px;width:calc(50% - 5px);border-radius:99px;background:light-dark(var(--navy),var(--court));transition:transform .5s cubic-bezier(.3,1.25,.5,1),background .4s}.seg.b i{transform:translateX(100%);background:var(--court2)}
 .sec #about{margin:14px 0 18px}
+.nt{padding:9px 16px;font-size:14px;color:#dcecf5;border-top:1px solid #ffffff2b}
 .am .m{background:var(--court)}.am .m header{background:var(--court2)}.am .l{color:#dcecf5}.am .l.v{color:#fff}
 @media(max-width:420px){.seg button{font-size:16px;padding:0 4px}}
 .empty{grid-column:1/-1;background:var(--navy);color:#fff;border-radius:14px;padding:48px 20px 40px;text-align:center}.empty svg{width:72px;height:72px;animation:hop .6s cubic-bezier(.2,.6,.4,1) infinite alternate}
@@ -182,7 +183,7 @@ html{background-color:var(--court)}html,body{transition:background-color .28s}ht
 {
 /* Le partite stanno in partite.json, accanto a questo file. La classifica si calcola da lì. */
 const P={as:['Alessandro','Scoccianti'],gp:['Gabriele','Polonio'],gt:['Gianluca','Tagliaferri'],lf:['Lorenzo','Farina'],pv:['Pierfrancesco','Vaiardi']}; // ordine alfabetico per nome
-/* tipo "ranked" fa classifica, "amichevole" no. Nelle amichevoli i nomi sono liberi e il punteggio può mancare (campo vince: "a" o "b"). */
+/* tipo "ranked" fa classifica, "amichevole" no. Nelle amichevoli i nomi sono liberi e il punteggio può mancare (campo vince: "a" o "b"). Facoltativi: quando (testo al posto della data), interrotta (ultimo set non finito), nota. */
 let M=[],F=[],T=[],state='load',mode='',filt='';
 
 const $=i=>document.getElementById(i),full=k=>P[k].join(' '),sg=n=>n>0?'+'+n:n<0?'−'+-n:'0';
@@ -192,7 +193,7 @@ const key=n=>Object.keys(P).find(k=>full(k)===n);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function read(list){
  const okd=m=>/^\d{4}-\d\d-\d\d$/.test(m.d),by=(x,y)=>x.d<y.d?-1:x.d>y.d?1:0;
- F=list.filter(x=>x.tipo==='amichevole').map(x=>({d:String(x.data),na:String(x.a),nb:String(x.b),set:(x.set||[]).map(q=>[+q[0],+q[1]]),v:x.vince})).filter(okd).sort(by);
+ F=list.filter(x=>x.tipo==='amichevole').map(x=>({d:String(x.data),na:String(x.a),nb:String(x.b),set:(x.set||[]).map(q=>[+q[0],+q[1]]),v:x.vince,q:x.quando,par:x.interrotta,nota:x.nota})).filter(okd).sort(by);
  for(const m of F){const n=m.set.reduce((t,q)=>t+Math.sign(q[0]-q[1]),0);m.w=m.v||(n>0?'a':n<0?'b':'')}
  M=list.filter(x=>x.tipo==='ranked').map(x=>({d:String(x.data),a:key(x.a),b:key(x.b),set:x.set.map(q=>[+q[0],+q[1]])})).filter(m=>m.a&&m.b&&okd(m)).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
  for(const m of M){m.na=full(m.a);m.nb=full(m.b);m.sa=m.set.filter(q=>q[0]>q[1]).length;m.sb=m.set.length-m.sa;m.w=m.sa>m.sb?'a':'b'}
@@ -210,7 +211,7 @@ $('tb').innerHTML=T.map((t,i)=>{const w=why(i);return `<tr class="r" style="--i:
 <tr class="x"><td colspan="8"><div class="fold" id="f-${t.k}"><div>${w?`<p>${w}</p>`:''}<ul>${M.filter(m=>m.a===t.k||m.b===t.k).reverse().map(m=>{const A=m.a===t.k,v=m.w===(A?'a':'b');return `<li><span class="${v?'win':''}">${v?'Vinta':'Persa'}</span><span>con ${full(A?m.b:m.a)}</span><span>${m.set.map(s=>A?s.join('-'):s[1]+'-'+s[0]).join('  ')}</span></li>`}).join('')||'<li>Ancora nessuna ranked giocata.</li>'}</ul>${t.g?`<button class="all" data-f="${t.k}">Apri nelle partite</button>`:''}</div></div></td></tr>`}).join('')}
 
 $('chips').innerHTML=[['','Tutti'],...Object.keys(P).map(k=>[k,full(k)])].map(([k,n],i)=>`<button data-c="${k}" style="--i:${i}"><span>${n}</span></button>`).join('');
-const line=(m,s)=>{const o=s==='a'?0:1,v=m.w===s;return `<div class="l${v?' v':''}"><span>${esc(m['n'+s])}${v?ball:''}</span>${m.set.map(x=>`<i class="${x[o]>x[1-o]?'s':''}">${x[o]}</i>`).join('')}</div>`};
+const line=(m,s)=>{const o=s==='a'?0:1,v=m.w===s;return `<div class="l${v?' v':''}"><span>${esc(m['n'+s])}${v?ball:''}</span>${m.set.map((x,i)=>`<i class="${x[o]>x[1-o]&&!(m.par&&i===m.set.length-1)?'s':''}">${x[o]}</i>`).join('')}</div>`};
 function matches(){
  const am=(mode||(!M.length&&F.length?'a':'r'))==='a',L=am?F:M,S=L.map((m,i)=>[m,i+1]).filter(([m])=>!filt||[m.na,m.nb].some(n=>n.includes(full(filt))));
  $('seg').classList.toggle('b',am);for(const b of $('seg').querySelectorAll('button'))b.setAttribute('aria-pressed',(b.dataset.m==='a')===am);
@@ -220,7 +221,7 @@ function matches(){
  const c=(n,u,p)=>n===1?'una '+u:n+' '+p;
  $('sum').textContent=state==='err'?'Non riesco a caricare le partite. Ricarica la pagina.':state==='load'?'Carico le partite.':!M.length&&!F.length?'Il campo è pronto, manca solo la prima partita.':`In archivio ${c(M.length,'ranked','ranked')} e ${c(F.length,'amichevole','amichevoli')}. In giallo i set vinti.`;
  $('ms').classList.toggle('am',am);
- $('ms').innerHTML=S.length?S.reverse().map(([m,n],i)=>`<article class="m" style="--i:${Math.min(i,12)}"><header><span>${day(m.d)}</span><span>${am?'Amichevole':'Ranked'} ${n}</span></header>${line(m,'a')}${line(m,'b')}</article>`).join(''):state!=='ok'?'':`<div class="empty">${ball}<b>${filt&&L.length?full(filt)+' non ha ancora giocato':am?'Nessuna amichevole':'Nessuna ranked giocata'}</b>${filt&&L.length?'':am?'La prima inserita comparirà qui, con data e punteggio.':'La prima apre la classifica.'}</div>`}
+ $('ms').innerHTML=S.length?S.reverse().map(([m,n],i)=>`<article class="m" style="--i:${Math.min(i,12)}"><header><span>${m.q?esc(m.q):day(m.d)}</span><span>${am?'Amichevole':'Ranked'} ${n}</span></header>${line(m,'a')}${line(m,'b')}${m.nota?`<p class="nt">${esc(m.nota)}</p>`:''}</article>`).join(''):state!=='ok'?'':`<div class="empty">${ball}<b>${filt&&L.length?full(filt)+' non ha ancora giocato':am?'Nessuna amichevole':'Nessuna ranked giocata'}</b>${filt&&L.length?'':am?'La prima inserita comparirà qui, con data e punteggio.':'La prima apre la classifica.'}</div>`}
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;matches()}};
 /* Il nome sotto il dito (o il mouse) si accende e gli altri lo seguono con una molla corta */
 const ov=$('ov'),B=[...$('chips').children],slow=matchMedia('(prefers-reduced-motion:reduce)');
