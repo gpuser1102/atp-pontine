@@ -160,7 +160,7 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 .wipe{position:fixed;inset:0;z-index:9;pointer-events:none;visibility:hidden}
 .wipe svg{position:absolute;top:50%;width:70vmin;height:70vmin;margin-top:-35vmin}
 </style>
-<footer><div class="w"><b>ATP Pontine</b><br>Farina, Polonio, Scoccianti, Tagliaferri, Vaiardi<br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small><small id="prova" hidden><br>Risultati di prova, non partite vere.</small></div></footer>
+<footer><div class="w"><b>ATP Pontine</b><br>Alessandro Scoccianti, Gabriele Polonio, Gianluca Tagliaferri, Lorenzo Farina, Pierfrancesco Vaiardi<br>Creato da <b>Gabriele Polonio</b><br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small><small id="prova" hidden><br>Risultati di prova, non partite vere.</small></div></footer>
 <style>
 /* Scelta del giocatore: pagina sfocata, nomi a sinistra */
 #ov{position:fixed;inset:-200px 0;z-index:8;display:flex;align-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .22s ease-out,visibility 0s .22s;background:#03002eeb;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -172,7 +172,7 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 @keyframes nm{from{opacity:0;transform:translateX(-70px)}}
 #shut{position:absolute;top:216px;right:max(16px,4vw);width:52px;height:52px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}#shut svg{width:18px}
 /* Sfondo scuro anche sotto le barre del telefono, dove il pannello non arriva */
-html,body{transition:background-color .28s}html:has(.still),.still,.still .top0{background-color:#03002e}.top0{transition:background-color .28s}
+html{background-color:var(--court)}html,body{transition:background-color .28s}html:has(.still),.still,.still .top0{background-color:#03002e}.top0{transition:background-color .28s}
 .still .ct *{animation-play-state:paused}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Scegli il giocatore"><div id="chips"></div><button id="shut" aria-label="Chiudi"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2 2 16" stroke="currentColor" stroke-width="2.6"/></svg></button></div>
@@ -181,7 +181,7 @@ html,body{transition:background-color .28s}html:has(.still),.still,.still .top0{
 <script>
 {
 /* Le partite stanno in partite.json, accanto a questo file. La classifica si calcola da lì. */
-const P={lf:['Lorenzo','Farina'],gp:['Gabriele','Polonio'],as:['Alessandro','Scoccianti'],gt:['Gianluca','Tagliaferri'],pv:['Pierfrancesco','Vaiardi']}; // ordine alfabetico per cognome
+const P={as:['Alessandro','Scoccianti'],gp:['Gabriele','Polonio'],gt:['Gianluca','Tagliaferri'],lf:['Lorenzo','Farina'],pv:['Pierfrancesco','Vaiardi']}; // ordine alfabetico per nome
 /* tipo "ranked" fa classifica, "amichevole" no. Nelle amichevoli i nomi sono liberi e il punteggio può mancare (campo vince: "a" o "b"). */
 let M=[],F=[],T=[],state='load',mode='',filt='';
 
@@ -198,7 +198,7 @@ function read(list){
  for(const m of M){m.na=full(m.a);m.nb=full(m.b);m.sa=m.set.filter(q=>q[0]>q[1]).length;m.sb=m.set.length-m.sa;m.w=m.sa>m.sb?'a':'b'}
  T=Object.keys(P).map(k=>{const t={k,g:0,v:0,s:0,j:0};
   for(const m of M){const me=m.a===k?0:m.b===k?1:-1;if(me<0)continue;const f=me?-1:1;t.g++;if(m.w===(me?'b':'a'))t.v++;t.s+=f*(m.sa-m.sb);for(const q of m.set)t.j+=f*(q[0]-q[1])}
-  return t}).sort((x,y)=>(y.g>0)-(x.g>0)||y.v-x.v||y.s-x.s||y.j-x.j||P[x.k][1].localeCompare(P[y.k][1]))}
+  return t}).sort((x,y)=>(y.g>0)-(x.g>0)||y.v-x.v||y.s-x.s||y.j-x.j||full(x.k).localeCompare(full(y.k)))}
 const pts=n=>n===1?'1 punto':n+' punti';
 
 function table(){
