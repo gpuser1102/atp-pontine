@@ -5,6 +5,7 @@
 <title>ATP Pontine</title>
 <meta name="claude:search" content="Sito con la classifica e i risultati di un gruppo di amici che gioca a tennis. Due pagine: una classifica con podio e spareggi per differenza set e game, e un archivio partite filtrabile per giocatore. Giallo pallina, blu notte e azzurro campo, con transizioni animate. Tennis leaderboard, scoreboard, ranking tra amici.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050054">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap">
 <style>
 /* Palette campionata da atptour.com: blu notte #050054, giallo "Log in" #e9ff17, azzurro pulsanti #0d6894, grigio pannelli #f5f7f6 */
@@ -162,14 +163,16 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 <footer><div class="w"><b>ATP Pontine</b><br>Tagliaferri, Scoccianti, Farina, Vaiardi, Polonio<br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small><small id="prova" hidden><br>Risultati di prova, non partite vere.</small></div></footer>
 <style>
 /* Scelta del giocatore: pagina sfocata, nomi a sinistra */
-#ov{position:fixed;inset:0;z-index:8;display:flex;align-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .22s ease-out,visibility 0s .22s;background:#050054c4;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#ov{position:fixed;inset:-200px 0;z-index:8;display:flex;align-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .22s ease-out,visibility 0s .22s;background:#03002eeb;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #ov.o{visibility:visible;opacity:1;transition:opacity .28s ease-out,visibility 0s}
 #chips{padding-left:max(24px,calc((100vw - 1120px)/2 + 40px),env(safe-area-inset-left,0px))}
 #chips button{display:block;padding:0;height:clamp(50px,11vh,88px);text-align:left;white-space:nowrap;font-size:clamp(19px,min(5.5vw,6.4vh),50px);font-weight:850;font-style:italic;font-stretch:108%;letter-spacing:-.02em;outline:0}
 #chips span{display:block;transform-origin:left center;will-change:transform}
 .o #chips button{animation:nm .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*38ms)}
 @keyframes nm{from{opacity:0;transform:translateX(-70px)}}
-#shut{position:absolute;top:16px;right:max(16px,4vw);width:52px;height:52px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}#shut svg{width:18px}
+#shut{position:absolute;top:216px;right:max(16px,4vw);width:52px;height:52px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}#shut svg{width:18px}
+/* Sfondo scuro anche sotto le barre del telefono, dove il pannello non arriva */
+html,body{transition:background-color .28s}html:has(.still),.still{background-color:#03002e}
 .still .ct *{animation-play-state:paused}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Scegli il giocatore"><div id="chips"></div><button id="shut" aria-label="Chiudi"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2 2 16" stroke="currentColor" stroke-width="2.6"/></svg></button></div>
@@ -229,7 +232,7 @@ let last=0;
 function tick(now){const dt=Math.min(40,now-last||16);last=now;pos+=(want-pos)*(slow.matches?1:1-Math.exp(-dt/55));if(Math.abs(want-pos)<.002)pos=want;paint();raf=isO&&pos!==want?requestAnimationFrame(tick):0}
 const aim=v=>{want=clamp(v);if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
 const at=y=>{const q=B[0].getBoundingClientRect();return clamp(Math.round((y-q.top)/q.height-.5))};
-function drop(o){if(o===isO)return;isO=o;ov.classList.toggle('o',o);document.body.classList.toggle('still',o);$('who').setAttribute('aria-expanded',o);
+function drop(o){if(o===isO)return;isO=o;ov.classList.toggle('o',o);document.body.classList.toggle('still',o);document.querySelector('meta[name=theme-color]').content=o?'#03002e':'#050054';$('who').setAttribute('aria-expanded',o);
  for(const e of document.querySelectorAll('header.top0,main,footer'))e.inert=o;
  if(o){want=pos=Math.max(0,B.findIndex(b=>b.dataset.c===filt));paint();B[want].focus({preventScroll:true})}else $('who').focus({preventScroll:true})}
 const choose=i=>{filt=B[i].dataset.c;drop(false);matches()};
