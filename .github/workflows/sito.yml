@@ -10,8 +10,8 @@ permissions:
   pages: write
 jobs:
   sito:
-    # Le partite le aggiungono solo il proprietario e i collaboratori del repository
-    if: github.event_name != 'issues' || contains(fromJSON('["OWNER","COLLABORATOR"]'), github.event.issue.author_association)
+    # Le partite le aggiunge solo il proprietario del repository
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

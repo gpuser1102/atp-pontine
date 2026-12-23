@@ -127,7 +127,6 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 </div></div>
 <style>
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.add{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;background:var(--ball);color:var(--navy);font-weight:750;text-decoration:none;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}.add:hover{transform:translateY(-3px)}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px}
 .seg button{position:relative;min-height:52px;font-size:19px;font-weight:800;font-style:italic;font-stretch:112%;color:var(--soft);transition:color .35s}.seg button[aria-pressed=true]{color:#fff}
 .seg span{font-size:14px;font-style:normal;margin-left:4px;opacity:.85}
@@ -150,7 +149,7 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 .l i{width:44px;align-self:stretch;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:600}
 .l.v{color:#fff}.l.v span{font-weight:800}.l i.s{background:var(--ball);color:var(--navy);font-weight:850}
 </style>
-<div class="sec"><div class="w"><div class="top"><h2>Risultati</h2><a id="add" class="add" hidden>Aggiungi risultato</a></div><div class="seg" id="seg" role="group" aria-label="Tipo di partita"><i></i><button data-m="r">Ranked <span id="nr">0</span></button><button data-m="a">Amichevoli <span id="na">0</span></button></div><p id="about"></p><div class="chips" id="chips" role="group" aria-label="Filtra per giocatore"></div><div class="ms num" id="ms"></div></div></div>
+<div class="sec"><div class="w"><div class="top"><h2>Risultati</h2></div><div class="seg" id="seg" role="group" aria-label="Tipo di partita"><i></i><button data-m="r">Ranked <span id="nr">0</span></button><button data-m="a">Amichevoli <span id="na">0</span></button></div><p id="about"></p><div class="chips" id="chips" role="group" aria-label="Filtra per giocatore"></div><div class="ms num" id="ms"></div></div></div>
 </section>
 </main>
 
@@ -226,9 +225,6 @@ function go(){
  s.animate([{transform:`rotate(${-400*f}deg)`},{transform:`rotate(${400*f}deg)`}],950);
  anim.onfinish=()=>w.style.visibility='hidden';timer=setTimeout(()=>show(p),475)}
 addEventListener('hashchange',go);
-/* Su GitHub Pages il pulsante apre il modulo del repository */
-const gh=location.hostname.match(/^([\w-]+)\.github\.io$/),repo=location.pathname.split('/')[1];
-if(gh&&repo){$('add').href=`https://github.com/${gh[1]}/${repo}/issues/new?template=partita.yml`;$('add').hidden=false}
 read([]);table();go();
 fetch('partite.json?t='+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{read(j);state='ok'}).catch(()=>{state='err';$('hint').textContent='Non riesco a caricare le partite. Ricarica la pagina.'}).finally(()=>{table();matches()});
 }
