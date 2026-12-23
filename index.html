@@ -40,7 +40,7 @@ nav i{position:absolute;inset:4px auto 4px 4px;width:104px;border-radius:99px;ba
 nav.b i{transform:translateX(104px)}
 @media(max-width:420px){nav a,nav i{width:84px}nav.b i{transform:translateX(84px)}nav a{font-size:14px}.brand{font-size:14px}}
 </style>
-<header><div class="w">
+<header class="top0"><div class="w">
 <div class="brand"><svg aria-hidden="true"><use href="#ball"/></svg><span>ATP<br>Pontine</span></div>
 <nav id="nav" aria-label="Pagine"><i></i><a href="#classifica">Classifica</a><a href="#partite">Partite</a></nav>
 </div></header>
@@ -136,16 +136,10 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 @media(max-width:420px){.seg button{font-size:16px;padding:0 4px}}
 .empty{grid-column:1/-1;background:var(--navy);color:#fff;border-radius:14px;padding:48px 20px 40px;text-align:center}.empty svg{width:72px;height:72px;animation:hop .6s cubic-bezier(.2,.6,.4,1) infinite alternate}
 .empty b{display:block;font-size:22px;margin:14px 0 4px}@keyframes hop{from{transform:translateY(12px) scale(1.06,.94)}to{transform:translateY(-22px) rotate(60deg)}}
-.pick{position:relative;z-index:3;width:min(100%,340px);margin-bottom:24px}
+.pick{width:min(100%,340px);margin-bottom:24px}
 #who{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0 20px;border-radius:26px;border:2px solid var(--line);background:var(--bg);text-align:left;transition:border-color .25s}
 #who span{color:var(--soft)}#who b{flex:1}#who svg{width:14px;flex:none;transition:transform .35s}
-#who:hover,.pick.o #who{border-color:var(--court2)}.pick.o #who svg{transform:rotate(180deg)}
-.chips{position:absolute;inset:calc(100% + 8px) 0 auto;padding:8px;border-radius:22px;background:var(--bg);border:2px solid var(--court2);box-shadow:0 14px 34px #05005447;visibility:hidden;opacity:0;clip-path:inset(0 0 100% 0 round 22px);transition:clip-path .28s ease-in,opacity .28s,visibility 0s .28s}
-.pick.o .chips{visibility:visible;opacity:1;clip-path:inset(-10px -40px -50px -40px round 22px);transition:clip-path .45s cubic-bezier(.2,.8,.3,1),opacity .2s,visibility 0s}
-.chips button{display:block;width:100%;min-height:46px;padding:0 14px;border-radius:15px;text-align:left;font-weight:650;transition:background .2s}
-.chips button:hover{background:var(--panel)}.chips button[aria-pressed=true]{background:var(--ball);color:var(--navy)}
-.pick.o .chips button{animation:cond .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*55ms + 40ms)}
-@keyframes cond{from{opacity:0;filter:blur(9px);transform:translateY(-20px) scaleY(1.35)}}
+#who:hover{border-color:var(--court2)}
 .ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:20px}
 .m{background:var(--navy);color:#fff;border-radius:14px;overflow:hidden;animation:pop .45s both;animation-delay:calc(var(--i)*55ms);transition:translate .25s}
 .m:hover{translate:0 -5px}
@@ -156,7 +150,7 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 .l i{width:44px;align-self:stretch;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:600}
 .l.v{color:#fff}.l.v span{font-weight:800}.l i.s{background:var(--ball);color:var(--navy);font-weight:850}
 </style>
-<div class="sec"><div class="w"><div class="top"><h2>Risultati</h2></div><div class="seg" id="seg" role="group" aria-label="Tipo di partita"><i></i><button data-m="r">Ranked <span id="nr">0</span></button><button data-m="a">Amichevoli <span id="na">0</span></button></div><p id="about"></p><div class="pick" id="pick"><button id="who" aria-expanded="false" aria-controls="chips"><span>Giocatore</span><b id="whon">Tutti</b><svg viewBox="0 0 14 9" aria-hidden="true"><path d="M1.5 1.5 7 7l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button><div class="chips" id="chips" role="group" aria-label="Filtra per giocatore"></div></div><div class="ms num" id="ms"></div></div></div>
+<div class="sec"><div class="w"><div class="top"><h2>Risultati</h2></div><div class="seg" id="seg" role="group" aria-label="Tipo di partita"><i></i><button data-m="r">Ranked <span id="nr">0</span></button><button data-m="a">Amichevoli <span id="na">0</span></button></div><p id="about"></p><div class="pick" id="pick"><button id="who" aria-haspopup="dialog" aria-expanded="false" aria-controls="ov"><span>Giocatore</span><b id="whon">Tutti</b><svg viewBox="0 0 14 9" aria-hidden="true"><path d="M1.5 1.5 7 7l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></div><div class="ms num" id="ms"></div></div></div>
 </section>
 </main>
 
@@ -166,6 +160,19 @@ footer small{font-size:14px}footer{background:var(--court);color:#fff;padding-bl
 .wipe svg{position:absolute;top:50%;width:70vmin;height:70vmin;margin-top:-35vmin}
 </style>
 <footer><div class="w"><b>ATP Pontine</b><br>Tagliaferri, Scoccianti, Farina, Vaiardi, Polonio<br><small>Sito amatoriale tra amici, non affiliato all’ATP Tour.</small><small id="prova" hidden><br>Risultati di prova, non partite vere.</small></div></footer>
+<style>
+/* Scelta del giocatore: pagina sfocata, nomi a sinistra */
+#ov{position:fixed;inset:0;z-index:8;display:flex;align-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .22s ease-out,visibility 0s .22s;background:#050054c4;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#ov.o{visibility:visible;opacity:1;transition:opacity .28s ease-out,visibility 0s}
+#chips{padding-left:max(24px,calc((100vw - 1120px)/2 + 40px),env(safe-area-inset-left,0px))}
+#chips button{display:block;padding:0;height:clamp(50px,11vh,88px);text-align:left;white-space:nowrap;font-size:clamp(19px,min(5.5vw,6.4vh),50px);font-weight:850;font-style:italic;font-stretch:108%;letter-spacing:-.02em;outline-offset:6px}
+#chips span{display:block;transform-origin:left center;will-change:transform}
+.o #chips button{animation:nm .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*38ms)}
+@keyframes nm{from{opacity:0;transform:translateX(-70px)}}
+#shut{position:absolute;top:16px;right:max(16px,4vw);width:52px;height:52px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}#shut svg{width:18px}
+.still .ct *{animation-play-state:paused}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Scegli il giocatore"><div id="chips"></div><button id="shut" aria-label="Chiudi"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2 2 16" stroke="currentColor" stroke-width="2.6"/></svg></button></div>
 <div class="wipe" id="wipe" aria-hidden="true"><svg><use href="#ball"/></svg></div>
 
 <script>
@@ -199,7 +206,7 @@ const why=i=>[i-1,i+1].map(j=>{const a=T[i],b=T[j];if(!b||!a.g||!b.g||a.v!==b.v)
 $('tb').innerHTML=T.map((t,i)=>{const w=why(i);return `<tr class="r" style="--i:${i}" data-k="${t.k}"><td>${t.g?i+1:'–'}</td><td><button aria-expanded="false" aria-controls="f-${t.k}">${P[t.k][0]}<b>${P[t.k][1]}</b></button></td><td>${t.g}</td><td>${t.v}</td><td>${t.g-t.v}</td><td>${sg(t.s)}</td><td>${sg(t.j)}</td><td class="pt"><span>${t.v}</span></td></tr>
 <tr class="x"><td colspan="8"><div class="fold" id="f-${t.k}"><div>${w?`<p>${w}</p>`:''}<ul>${M.filter(m=>m.a===t.k||m.b===t.k).reverse().map(m=>{const A=m.a===t.k,v=m.w===(A?'a':'b');return `<li><span class="${v?'win':''}">${v?'Vinta':'Persa'}</span><span>con ${full(A?m.b:m.a)}</span><span>${m.set.map(s=>A?s.join('-'):s[1]+'-'+s[0]).join('  ')}</span></li>`}).join('')||'<li>Ancora nessuna ranked giocata.</li>'}</ul>${t.g?`<button class="all" data-f="${t.k}">Apri nelle partite</button>`:''}</div></div></td></tr>`}).join('')}
 
-$('chips').innerHTML=[['','Tutti'],...Object.keys(P).map(k=>[k,full(k)])].map(([k,n],i)=>`<button data-c="${k}" style="--i:${i}">${n}</button>`).join('');
+$('chips').innerHTML=[['','Tutti'],...Object.keys(P).map(k=>[k,full(k)])].map(([k,n],i)=>`<button data-c="${k}" style="--i:${i}"><span>${n}</span></button>`).join('');
 const line=(m,s)=>{const o=s==='a'?0:1,v=m.w===s;return `<div class="l${v?' v':''}"><span>${esc(m['n'+s])}${v?ball:''}</span>${m.set.map(x=>`<i class="${x[o]>x[1-o]?'s':''}">${x[o]}</i>`).join('')}</div>`};
 function matches(){
  const am=(mode||(!M.length&&F.length?'a':'r'))==='a',L=am?F:M,S=L.map((m,i)=>[m,i+1]).filter(([m])=>!filt||[m.na,m.nb].some(n=>n.includes(full(filt))));
@@ -212,14 +219,29 @@ function matches(){
  $('ms').classList.toggle('am',am);
  $('ms').innerHTML=S.length?S.reverse().map(([m,n],i)=>`<article class="m" style="--i:${Math.min(i,12)}"><header><span>${day(m.d)}</span><span>${am?'Amichevole':'Ranked'} ${n}</span></header>${line(m,'a')}${line(m,'b')}</article>`).join(''):state!=='ok'?'':`<div class="empty">${ball}<b>${filt&&L.length?full(filt)+' non ha ancora giocato':am?'Nessuna amichevole':'Nessuna ranked giocata'}</b>${filt&&L.length?'':am?'La prima inserita comparirà qui, con data e punteggio.':'La prima apre la classifica.'}</div>`}
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;matches()}};
-const drop=(o,back)=>{$('pick').classList.toggle('o',o);$('who').setAttribute('aria-expanded',o);if(back)$('who').focus()};
-$('who').onclick=()=>drop(!$('pick').classList.contains('o'));
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){filt=b.dataset.c;drop(false,true);matches()}};
-addEventListener('pointerdown',e=>{if(!$('pick').contains(e.target))drop(false)});
-$('pick').onkeydown=e=>{const open=$('pick').classList.contains('o'),L=[...$('chips').children];
- if(e.key==='Escape'&&open)drop(false,true);
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)drop(true);const i=L.indexOf(document.activeElement),n=e.key==='ArrowDown'?i+1:i<0?L.length-1:i-1;L[(n+L.length)%L.length].focus()}};
-$('pick').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('pick').contains(e.relatedTarget))drop(false)});
+/* Il nome sotto il dito (o il mouse) si accende e gli altri lo seguono con una molla corta */
+const ov=$('ov'),B=[...$('chips').children],slow=matchMedia('(prefers-reduced-motion:reduce)');
+let isO=false,want=0,pos=0,raf=0,wh=0,from=null,drag=false;
+const clamp=v=>Math.max(0,Math.min(B.length-1,v));
+function paint(){B.forEach((b,i)=>{const d=Math.abs(i-pos),k=Math.max(0,1-d),t=b.firstChild;
+ t.style.transform=`translateX(${(k*22).toFixed(2)}px) scale(${(1+k*.14).toFixed(4)})`;t.style.opacity=Math.max(.58,1-d*.2).toFixed(3);t.style.color=k>.5?'var(--ball)':''})}
+let last=0;
+function tick(now){const dt=Math.min(40,now-last||16);last=now;pos+=(want-pos)*(slow.matches?1:1-Math.exp(-dt/55));if(Math.abs(want-pos)<.002)pos=want;paint();raf=isO&&pos!==want?requestAnimationFrame(tick):0}
+const aim=v=>{want=clamp(v);if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+const at=y=>{const q=B[0].getBoundingClientRect();return clamp(Math.round((y-q.top)/q.height-.5))};
+function drop(o){if(o===isO)return;isO=o;ov.classList.toggle('o',o);document.body.classList.toggle('still',o);$('who').setAttribute('aria-expanded',o);
+ for(const e of document.querySelectorAll('header.top0,main,footer'))e.inert=o;
+ if(o){want=pos=Math.max(0,B.findIndex(b=>b.dataset.c===filt));paint();B[want].focus({preventScroll:true})}else $('who').focus({preventScroll:true})}
+const choose=i=>{filt=B[i].dataset.c;drop(false);matches()};
+$('who').onclick=()=>drop(true);$('shut').onclick=()=>drop(false);
+ov.onpointerdown=e=>{if(e.target.closest('#shut'))return;from=[e.clientX,e.clientY];drag=false;if(e.pointerType!=='mouse')aim(at(e.clientY))};
+ov.onpointermove=e=>{if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>8)drag=true;if(e.pointerType==='mouse'||from)aim(at(e.clientY))};
+ov.onpointerup=e=>{if(!from)return;const hit=e.target.closest('#chips button'),d=drag;from=null;if(d||hit)choose(at(e.clientY));else if(!e.target.closest('#shut'))drop(false)};
+ov.onpointercancel=()=>from=null;
+ov.onclick=e=>{const b=e.target.closest('#chips button');if(b&&e.detail===0&&isO)choose(B.indexOf(b))};
+ov.addEventListener('wheel',e=>{e.preventDefault();wh+=e.deltaMode?e.deltaY*30:e.deltaY;const n=Math.trunc(wh/45);if(n){wh-=n*45;aim(Math.round(want)+n)}},{passive:false});
+ov.onkeydown=e=>{const k=e.key;if(k==='Escape')drop(false);else if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();aim((Math.round(want)+(k==='ArrowDown'?1:-1)+B.length)%B.length);B[want].focus({preventScroll:true})}};
+B.forEach((b,i)=>b.onfocus=()=>aim(i));
 $('tb').onclick=e=>{const all=e.target.closest('.all');if(all){filt=all.dataset.f;mode='r';location.hash='partite';return}
  const r=e.target.closest('.r');if(!r)return;const o=r.classList.toggle('o');$('f-'+r.dataset.k).classList.toggle('o',o);r.querySelector('button').setAttribute('aria-expanded',o)};
 
