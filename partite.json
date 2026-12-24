@@ -1,0 +1,5 @@
+[
+{"tipo": "amichevole", "data": "2026-12-04", "quando": "prima del 5 dic 2026", "a": "Lorenzo Farina", "b": "Gabriele Polonio", "set": [[6, 3], [4, 6], [2, 1]], "vince": "a", "interrotta": true, "nota": "Ultimo set interrotto sul 2-1"},
+{"tipo": "amichevole", "data": "2026-12-05", "a": "Gabriele Polonio", "b": "Lorenzo Farina", "set": [[6, 1], [6, 0]]},
+{"tipo": "amichevole", "data": "2026-12-18", "a": "Alessandro Scoccianti", "b": "Lorenzo Farina", "set": [[6, 3], [6, 3], [2, 5]], "vince": "a", "interrotta": true, "nota": "Vinta in due set, terzo giocato in più e interrotto"}
+]
