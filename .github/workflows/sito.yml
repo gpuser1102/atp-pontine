@@ -51,7 +51,7 @@ jobs:
         run: |
           git fetch -q origin main && git reset -q --hard origin/main
           git worktree add -q --orphan -b pubblica "$RUNNER_TEMP/sito"
-          cp index.html partite.json "$RUNNER_TEMP/sito/"
+          cp index.html partite.json manifest.webmanifest anteprima.jpg favicon.* icona-*.png "$RUNNER_TEMP/sito/"
           cd "$RUNNER_TEMP/sito"
           touch .nojekyll
           git add -A
